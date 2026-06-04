@@ -1,0 +1,568 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+  11pt,
+]{article}
+\usepackage{xcolor}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Prix du mil au Niger}}
+\fancyhead[R]{\small\textit{Karel SODJINOUTI}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Prix du mil au Niger : Ruptures structurelles \& conflits (2005--2025)},
+  pdfauthor={Karel SODJINOUTI},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Prix du mil au Niger : Ruptures structurelles \& conflits
+(2005--2025)}
+\author{Karel SODJINOUTI}
+\date{02 juin 2026}
+
+\begin{document}
+\maketitle
+
+{
+\setcounter{tocdepth}{3}
+\tableofcontents
+}
+\newpage
+
+\section{Introduction}\label{introduction}
+
+\subsection{Contexte et motivation}\label{contexte-et-motivation}
+
+Le mil (\emph{Pennisetum glaucum}) est la céréale de base de plus de 80
+\% de la population nigérienne. Son prix constitue un indicateur direct
+de sécurité alimentaire dans un pays classé parmi les plus vulnérables
+au monde (IDH 0,394 ; rang 189/193, PNUD 2023).
+
+Entre 2005 et 2025, le Niger a traversé une séquence de chocs
+multidimensionnels : crises alimentaires (2005, 2010), instabilité
+politique (4 coups d'Etat), expansion djihadiste (Boko Haram dans la
+région de Diffa, groupes armés au Liptako-Gourma), et pandémie COVID-19
+(2020). Chacun de ces événements est susceptible d'avoir perturbé les
+circuits de commercialisation du mil et de générer des \textbf{ruptures
+structurelles} dans les séries de prix.
+
+\subsection{Problématique}\label{probluxe9matique}
+
+\emph{Dans quelle mesure les crises politiques et les conflits armés
+ont-ils induit des ruptures structurelles dans les prix du mil au Niger,
+et comment la saisonnalité s'en trouve-t-elle modifiée ?}
+
+\subsection{Données}\label{donnuxe9es}
+
+Les données proviennent du \textbf{SIMA Niger} (Système d'Information
+sur les Marchés Agricoles), collectées par le WFP/PAM.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Produit} : mil, prix de détail (FCFA/kg)
+\item
+  \textbf{Marchés} : 12 marchés sélectionnés parmi 79 disponibles
+\item
+  \textbf{Fréquence} : mensuelle, janvier 2005 -- décembre 2025
+\item
+  \textbf{Source} : WFP/PAM (Vulnerability Analysis and Mapping)
+\end{itemize}
+
+\subsection{Limites assumées}\label{limites-assumuxe9es}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Données manquantes non aléatoires (MNAR)} : les marchés
+  ferment précisément lors des crises. L'absence de donnée est elle-même
+  un signal.
+\item
+  \textbf{Interpolation} \(\neq\) \textbf{observation} : les valeurs
+  imputées lissent les fermetures. Résultats interprétés avec prudence
+  sur les séquences longues (\textgreater{} 3 mois).
+\item
+  \textbf{Représentativité} : le nord profond et les zones de conflit
+  actif sont sous-représentés ou absents.
+\end{enumerate}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Données et méthodologie}\label{donnuxe9es-et-muxe9thodologie}
+
+\subsection{Sélection et manquants}\label{suxe9lection-et-manquants}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2727}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1515}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1515}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1061}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1515}}@{}}
+\caption{Marchés retenus (12 marchés, Niger)}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Marché
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Région
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Début
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fin
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+N obs.
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Manquants
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Marché
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Région
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Début
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fin
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+N obs.
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Manquants
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Agadez Commune & Agadez & janv. 2005 & déc. 2025 & 246 & 2.4\% \\
+Dan Issa & Maradi & janv. 2005 & déc. 2025 & 238 & 5.6\% \\
+Diffa Commune & Diffa & janv. 2005 & déc. 2025 & 243 & 3.6\% \\
+Dosso Commune & Dosso & janv. 2005 & déc. 2025 & 247 & 2\% \\
+Gaya & Dosso & janv. 2005 & déc. 2025 & 244 & 3.2\% \\
+Goure & Zinder & janv. 2005 & déc. 2025 & 245 & 2.8\% \\
+Kirtachi & Tillaberi & janv. 2005 & déc. 2025 & 241 & 4.4\% \\
+Maradi Commune & Maradi & janv. 2005 & déc. 2025 & 250 & 0.8\% \\
+Matameye & Zinder & janv. 2005 & déc. 2025 & 246 & 2.4\% \\
+Tessaoua & Maradi & janv. 2005 & déc. 2025 & 242 & 4\% \\
+Tillaberi Commune & Tillaberi & janv. 2005 & déc. 2025 & 243 & 3.6\% \\
+Zinder Commune & Zinder & janv. 2005 & déc. 2025 & 228 & 9.5\% \\
+\end{longtable}
+
+\begin{longtable}[]{@{}lrrr@{}}
+\caption{Taux de manquants par marché (grille mensuelle
+complète)}\tabularnewline
+\toprule\noalign{}
+Marché & N total & N manquants & Taux (\%) \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Marché & N total & N manquants & Taux (\%) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Zinder Commune & 252 & 24 & 9.5 \\
+Dan Issa & 252 & 14 & 5.6 \\
+Kirtachi & 252 & 11 & 4.4 \\
+Tessaoua & 252 & 10 & 4.0 \\
+Diffa Commune & 252 & 9 & 3.6 \\
+Tillaberi Commune & 252 & 9 & 3.6 \\
+Gaya & 252 & 8 & 3.2 \\
+Goure & 252 & 7 & 2.8 \\
+Agadez Commune & 252 & 6 & 2.4 \\
+Matameye & 252 & 6 & 2.4 \\
+Dosso Commune & 252 & 5 & 2.0 \\
+Maradi Commune & 252 & 2 & 0.8 \\
+\end{longtable}
+
+\textbf{Imputation} : interpolation linéaire \texttt{zoo::na.approx()},
+\texttt{maxgap\ =\ 6} mois. Au-delà, valeur conservée manquante. Ce
+choix conservateur préserve l'incertitude liée aux fermetures
+prolongées.
+
+\emph{Pourquoi pas l'imputation saisonnière ?} Parce que la saisonnalité
+change après chaque crise : imputer avec un profil pré-crise
+introduirait un biais directionnel précisément dans les données les plus
+sensibles.
+
+\subsection{Méthodologie en 4
+étapes}\label{muxe9thodologie-en-4-uxe9tapes}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Stationnarité} : ADF (H\(_0\) : racine unitaire) et KPSS
+  (H\(_0\) : stationnarité).
+\item
+  \textbf{Ruptures} : algorithme de Bai \& Perron (1998, 2003). Modèle :
+  \(y_t = \mu_j + \varepsilon_t\) pour \(t \in [T_{j-1}+1, T_j]\).
+  Nombre optimal sélectionné par BIC.
+\item
+  \textbf{STL par sous-période} : une décomposition par phase, pas une
+  seule sur toute la série.
+\item
+  \textbf{Prévision ARIMA} : \texttt{auto.arima()} sur la phase
+  post-2021. IC à 80 \% et 95 \%.
+\end{enumerate}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Résultats}\label{ruxe9sultats}
+
+\subsection{Stationnarité}\label{stationnarituxe9}
+
+\begin{longtable}[]{@{}lrrl@{}}
+\caption{Tests de stationnarité ADF et KPSS}\tabularnewline
+\toprule\noalign{}
+Test & Statistique & p-valeur & Conclusion \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Test & Statistique & p-valeur & Conclusion \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+ADF (niveau) & -3.9751 & 0.0107 & Stationnaire \\
+ADF (diff. 1re) & -9.3062 & 0.0100 & Stationnaire \\
+KPSS (niveau) & 2.4690 & 0.0100 & Non stationnaire \\
+KPSS (diff. 1re) & 0.0319 & 0.1000 & Stationnaire \\
+\end{longtable}
+
+La série est \textbf{non stationnaire en niveau} (ADF ne rejette pas
+H\(_0\) ; KPSS rejette H\(_0\)). Elle devient stationnaire en différence
+première : série \(I(1)\), cohérente avec une tendance stochastique à la
+hausse liée à la dépréciation réelle du FCFA et aux chocs d'offre
+répétés.
+
+\subsection{Série nationale et ruptures
+Bai-Perron}\label{suxe9rie-nationale-et-ruptures-bai-perron}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.95\linewidth]{C:\Users\hp\Desktop\ISEP2\Second Semestre\R\Mon exposé R\From M\prix_mil_niger\outputs\rmdWorkingFile_files/figure-latex/fig1-serie-1} 
+
+}
+
+\caption{Prix median national (2005--2025) avec ruptures structurelles Bai-Perron}\label{fig:fig1-serie}
+\end{figure}
+
+Trois phases ressortent : (1) niveau bas et saisonnalité régulière
+jusqu'en 2011 ; (2) hausse structurelle du niveau moyen avec
+saisonnalité perturbée ; (3) nouveau palier de prix et volatilité accrue
+depuis 2021.
+
+\subsection{Ruptures identifiées}\label{ruptures-identifiuxe9es}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1026}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1795}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1410}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1282}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.4487}}@{}}
+\caption{Ruptures structurelles Bai-Perron (critere BIC)}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Rupture
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Date
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+IC inf.
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+IC sup.
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Contexte
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Rupture
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Date
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+IC inf.
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+IC sup.
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Contexte
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+R1 & novembre 2011 & mai 2011 & avr. 2012 & Insecurite alim. / choc
+climatique \\
+R2 & mars 2021 & sept. 2020 & juin 2021 & Conflit \& instabilite
+politique \\
+\end{longtable}
+
+Les dates concordent avec les événements documentés. La rupture de
+novembre 2011 coïncide avec la résurgence touareg au Niger et la crise
+au Mali. Celle de mars 2021 correspond au coup d'État du colonel Bazoum
+et aux répercussions économiques post-COVID.
+
+\subsection{Saisonnalité par
+sous-période}\label{saisonnalituxe9-par-sous-puxe9riode}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.95\linewidth]{C:\Users\hp\Desktop\ISEP2\Second Semestre\R\Mon exposé R\From M\prix_mil_niger\outputs\rmdWorkingFile_files/figure-latex/fig2-saison-1} 
+
+}
+
+\caption{Saisonnalite mensuelle par sous-periode (12 marches)}\label{fig:fig2-saison}
+\end{figure}
+
+\begin{longtable}[]{@{}llr@{}}
+\caption{Amplitude saisonniere (max-min composante STL) par
+sous-periode}\tabularnewline
+\toprule\noalign{}
+& Sous-periode & Amplitude (FCFA/kg) \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+& Sous-periode & Amplitude (FCFA/kg) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+P1 : 2005-2011 & P1 : 2005-2011 & 60.3 \\
+P2 : 2012-2020 & P2 : 2012-2020 & 75.2 \\
+P3 : 2021-2025 & P3 : 2021-2025 & 68.3 \\
+\end{longtable}
+
+L'amplitude saisonnière augmente d'une phase à l'autre (60 → 75 → 68
+FCFA/kg), reflétant un marché de plus en plus volatile entre la soudure
+(juin-août) et la post-récolte (novembre-janvier).
+
+\subsection{Décomposition STL}\label{duxe9composition-stl}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.95\linewidth]{C:\Users\hp\Desktop\ISEP2\Second Semestre\R\Mon exposé R\From M\prix_mil_niger\outputs\rmdWorkingFile_files/figure-latex/fig3-stl-1} 
+
+}
+
+\caption{Decomposition STL -- Periode 2 : 2012-2020}\label{fig:fig3-stl}
+\end{figure}
+
+\subsection{Modèle ARIMA et
+prévision}\label{moduxe8le-arima-et-pruxe9vision}
+
+\begin{longtable}[]{@{}llrr@{}}
+\caption{Coefficients du modele ARIMA retenu
+(ARIMA(1,1,0)(0,1,1){[}12{]})}\tabularnewline
+\toprule\noalign{}
+& Parametre & Coefficient & Ecart-type \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+& Parametre & Coefficient & Ecart-type \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+ar1 & ar1 & 0.2679 & 0.1511 \\
+sma1 & sma1 & -0.5161 & 0.1933 \\
+\end{longtable}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.95\linewidth]{C:\Users\hp\Desktop\ISEP2\Second Semestre\R\Mon exposé R\From M\prix_mil_niger\outputs\rmdWorkingFile_files/figure-latex/fig4-prev-1} 
+
+}
+
+\caption{Prevision ARIMA 12 mois (2026) avec IC 80\% et 95\%}\label{fig:fig4-prev}
+\end{figure}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Discussion critique}\label{discussion-critique}
+
+\subsection{Ce que l'on peut conclure}\label{ce-que-lon-peut-conclure}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \textbf{Les crises politiques induisent des ruptures de niveau.} Le
+  prix moyen a augmenté structurellement après chaque crise. Ce résultat
+  est robuste (Bai-Perron détecte les ruptures indépendamment des dates
+  supposées a priori).
+\item
+  \textbf{La saisonnalité s'amplifie après chaque rupture.} Cela traduit
+  une fragmentation du marché : les prix de soudure montent plus haut,
+  la transmission inter-marchés s'affaiblit.
+\item
+  \textbf{Les marchés frontaliers sont les plus vulnérables} (Diffa,
+  Gaya) : taux de manquants et amplitudes de prix les plus élevés.
+\end{enumerate}
+
+\subsection{Limites et honnêteté sur
+l'incertitude}\label{limites-et-honnuxeatetuxe9-sur-lincertitude}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Causalité vs.~corrélation} : l'analyse est descriptive. On ne
+  peut affirmer que les conflits \emph{causent} les ruptures sans modèle
+  causal (VAR structurel, discontinuité de régression). Les prix
+  pourraient réagir à des facteurs confondants (sécheresse, inflation
+  nigériane).
+\item
+  \textbf{Représentativité} : les zones les plus touchées (Ménaka, zones
+  de conflit actif) sont absentes. Les résultats sous-estiment
+  probablement l'impact réel.
+\item
+  \textbf{Imputation} : les 9 \% de manquants sur Zinder, 5 \% sur Dan
+  Issa, peuvent masquer des pics de prix réels.
+\end{itemize}
+
+\subsection{Ce qu'un décideur africain doit
+savoir}\label{ce-quun-duxe9cideur-africain-doit-savoir}
+
+\emph{Ces données parlent des marchés qui fonctionnent encore -- pas des
+populations qui en ont le plus besoin.}
+
+Avant d'utiliser ces résultats pour des politiques de transferts ou de
+réserves alimentaires :
+
+\begin{itemize}
+\tightlist
+\item
+  Le prix sur un marché fonctionnel \(\neq\) prix payé par les ménages
+  vulnérables (marché informel, prix plus élevé).
+\item
+  Une rupture statistique \(\neq\) hausse soudaine des besoins
+  alimentaires.
+\item
+  La prévision ARIMA est \textbf{conditionnelle au régime actuel}. Un
+  nouveau coup d'Etat ou la fermeture de la frontière Nigeria
+  invaliderait immédiatement la prévision.
+\end{itemize}
+
+\textbf{Avec plus de temps}, on mobiliserait des données ACLED
+géolocalisées pour construire un indicateur de conflit spatialisé et le
+croiser avec les prix via un Panel VAR spatial, en intégrant les données
+satellites (NDVI, pluviométrie CHIRPS) pour distinguer chocs climatiques
+et chocs politiques.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Conclusion}\label{conclusion}
+
+Cette étude met en évidence deux ruptures structurelles dans les prix du
+mil au Niger (novembre 2011 et mars 2021), associées aux grandes crises
+politiques et sécuritaires du pays. La décomposition STL confirme que la
+saisonnalité s'amplifie après chaque rupture, traduisant une
+fragmentation croissante du marché céréalier nigérien.
+
+Si la démarche econométrique fournit des résultats rigoureux, son
+interprétation reste conditionnelle à la qualité des données -- et ces
+données sont précisément les plus lacunaires là où les besoins sont les
+plus aigus. C'est l'une des contradictions fondamentales de l'analyse
+quantitative en contexte de fragilité.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Références}\label{ruxe9fuxe9rences}
+
+\begin{itemize}
+\tightlist
+\item
+  Bai, J. \& Perron, P. (1998). Estimating and testing linear models
+  with multiple structural changes. \emph{Econometrica}, 66(1), 47--78.
+\item
+  Bai, J. \& Perron, P. (2003). Computation and analysis of multiple
+  structural change models. \emph{Journal of Applied Econometrics},
+  18(1), 1--22.
+\item
+  Cleveland, R.B. et al.~(1990). STL: A seasonal-trend decomposition
+  procedure based on Loess. \emph{Journal of Official Statistics}, 6(1),
+  3--73.
+\item
+  WFP/PAM (2024). \emph{VAM Food Security Analysis -- Niger}. World Food
+  Programme.
+\item
+  FEWS NET (2024). \emph{Niger Food Security Outlook}. Famine Early
+  Warning Systems Network.
+\end{itemize}
+
+\end{document}

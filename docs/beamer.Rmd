@@ -1,0 +1,502 @@
+---
+title: "Prix du mil au Niger"
+subtitle: "Ruptures structurelles & conflits (2005--2025)"
+author: "Karel SODJINOUTI"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+institute: "ENSAE Pierre Ndiaye"
+output:
+  beamer_presentation:
+    theme: "Madrid"
+    colortheme: "beaver"
+    fonttheme: "structurebold"
+    slide_level: 2
+    toc: true
+    keep_tex: false
+    latex_engine: pdflatex
+classoption: "aspectratio=1610"
+fontsize: 10pt
+header-includes:
+  - \usepackage[utf8]{inputenc}
+  - \usepackage[T1]{fontenc}
+  - \usepackage[french]{babel}
+  - \usepackage{booktabs}
+  - \usepackage{array}
+  - \usepackage{xcolor}
+  - \setbeamersize{text margin left=6mm, text margin right=6mm}
+  - \setlength{\leftmargini}{1em}
+  - \setlength{\leftmarginii}{0.8em}
+---
+
+```{r setup-beamer, include=FALSE}
+# ── Désactiver pdfcrop (nécessite Perl, absent sur certains Windows) ──────────
+knitr::knit_hooks$set(crop = NULL)   # supprime le hook crop de knitr
+
+knitr::opts_chunk$set(
+  echo        = FALSE,
+  message     = FALSE,
+  warning     = FALSE,
+  fig.align   = "center",
+  out.width   = "92%",
+  out.height  = "68%",
+  fig.width   = 8,
+  fig.height  = 4,
+  cache       = FALSE,
+  dev         = "pdf"        # sortie PDF native, pas de crop nécessaire
+)
+
+suppressPackageStartupMessages({
+  library(dplyr); library(tidyr); library(ggplot2)
+  library(lubridate); library(scales)
+  library(strucchange); library(forecast)
+})
+
+ROOT      <- dirname(getwd())
+DIR_PROC  <- file.path(ROOT, "data", "processed")
+
+df_national   <- readRDS(file.path(DIR_PROC, "df_national.rds"))
+df_impute     <- readRDS(file.path(DIR_PROC, "df_marches_impute.rds"))
+res_tests     <- readRDS(file.path(DIR_PROC, "res_tests_stationnarite.rds"))
+df_ruptures   <- readRDS(file.path(DIR_PROC, "df_ruptures.rds"))
+bp_dates      <- readRDS(file.path(DIR_PROC, "bp_dates.rds"))
+stl_list      <- readRDS(file.path(DIR_PROC, "stl_list.rds"))
+amp_saison    <- readRDS(file.path(DIR_PROC, "amp_saison.rds"))
+mod_arima     <- readRDS(file.path(DIR_PROC, "mod_arima.rds"))
+prev_arima    <- readRDS(file.path(DIR_PROC, "prev_arima.rds"))
+df_arima_coef <- readRDS(file.path(DIR_PROC, "df_arima_coef.rds"))
+
+COL_SERIE   <- "#2166ac"; COL_RUPTURE <- "#d73027"
+COL_STL     <- "#4dac26"; COL_PREV    <- "#f46d43"
+TB <- theme_minimal(base_size = 9) +
+  theme(
+    plot.title   = element_text(face = "bold", size = 10),
+    axis.text.x  = element_text(angle = 40, hjust = 1, size = 7),
+    axis.text.y  = element_text(size = 7),
+    panel.grid.minor = element_blank(),
+    plot.caption = element_text(size = 6, colour = "grey50")
+  )
+```
+
+# Introduction
+
+## Contexte
+
+\begin{block}{Le Niger}
+\leavevmode
+\begin{itemize}\setlength\itemsep{3pt}
+  \item C\'{e}r\'{e}ale de base de $>$80\,\% des Nig\'{e}riens
+  \item Prix = indicateur de s\'{e}curit\'{e} alimentaire
+  \item IDH 0,394 --- rang 189/193 (PNUD 2023)
+\end{itemize}
+\end{block}
+
+\begin{block}{L'importance de conna\^{i}tre les ruptures structurelles}
+\leavevmode
+\begin{itemize}
+  \item Permettre aux producteurs de planifier leurs stocks
+  \item Aider les d\'{e}cideurs dans leurs politiques d'accompagnement des exploitants
+  \item Optimiser les \'{e}changes commerciaux avec le reste du monde
+\end{itemize}
+\end{block}
+
+## La méthode de Bai-Perron
+
+\begin{block}{La pertinence dans le contexte nig\'{e}rien}
+\leavevmode
+\begin{itemize}
+  \item Permet d'estimer simultan\'{e}ment le nombre, les dates et les intervalles de confiance de multiples points de rupture inconnus, contrairement \`{a} Chow qui demande une sp\'{e}cification a priori
+  \item D\'{e}tection de ruptures li\'{e}es \`{a} des crises alimentaires majeures
+  \item Gestion de multiples chocs sur une p\'{e}riode \'{e}tendue
+  \item Test robuste malgr\'{e} des variations saisonni\`{e}res marqu\'{e}es
+\end{itemize}
+\end{block}
+
+\begin{block}{Limites de cette m\'{e}thode}
+\leavevmode
+\begin{itemize}
+  \item Taille de l'\'{e}chantillon
+  \item Sp\'{e}cification du mod\`{e}le : le choix du mod\`{e}le (avec ou sans tendance, nombre de retards autor\'{e}gressifs) et des param\`{e}tres de lissage influence les r\'{e}sultats
+  \item Stabilit\'{e} des variances : la m\'{e}thode suppose une certaine stabilit\'{e} de la variance des erreurs, ce qui peut \^{e}tre viol\'{e} lors des p\'{e}riodes de forte volatilit\'{e} des prix
+\end{itemize}
+\end{block}
+
+## Problématique
+
+\begin{block}{Question centrale}
+\leavevmode
+\textit{Dans quelle mesure les crises politiques ont-elles induit des \textbf{ruptures structurelles} dans les prix du mil, et comment la \textbf{saisonnalit\'{e}} s'en trouve-t-elle modifi\'{e}e ?}
+\end{block}
+
+
+# Données et méthodologie
+
+## Présentation des données
+
+\begin{block}{WFP}
+\leavevmode
+\begin{itemize}\setlength\itemsep{3pt}
+  \item Source : World Food Programme
+  \item 12 march\'{e}s, 2005--2025
+  \item Fr\'{e}quence mensuelle
+  \item Unit\'{e} : FCFA/kg (d\'{e}tail)
+  \item Base de donn\'{e}es avec des donn\'{e}es pr\'{e}dites et certaines observ\'{e}es
+  \item On ne garde que les donn\'{e}es \og Aggregated \fg{} (observ\'{e}es), pas les \og Forecast \fg{} (pr\'{e}visions du WFP). M\'{e}langer les deux fausserait l'analyse des ruptures
+  \item Base de donn\'{e}es avec des MNAR
+\end{itemize}
+\end{block}
+
+## Sélection des marchés
+
+\textbf{79 march\'{e}s disponibles} $\rightarrow$ \textbf{12 retenus}
+
+\begin{block}{Crit\`{e}res de s\'{e}lection des march\'{e}s}
+\leavevmode
+\begin{itemize}
+  \item Premi\`{e}re observation avant 2009 (s\'{e}rie longue, au moins 15 ans)
+  \item Au moins 150 observations effectives
+  \item Diversit\'{e} g\'{e}ographique : Sahel, fleuve Niger, zone agricole, zone de conflit
+\end{itemize}
+\end{block}
+
+## Données manquantes et imputation
+
+\begin{alertblock}{Donn\'{e}es manquantes non al\'{e}atoires (MNAR)}
+\leavevmode
+Les march\'{e}s ferment pr\'{e}cis\'{e}ment lors des crises. L'absence est elle-m\^{e}me un signal.
+\end{alertblock}
+
+\begin{block}{Solution}
+\leavevmode
+\textbf{Solution retenue :} \texttt{zoo::na.approx()}, \texttt{maxgap = 6} mois --- interpolation lin\'{e}aire.
+\texttt{maxgap = 6} signifie : ne pas interpoler si la s\'{e}quence de manquants d\'{e}passe 6 mois cons\'{e}cutifs. Pas d'imputation saisonni\`{e}re classique.
+\end{block}
+
+\begin{block}{Agr\'{e}gation}
+\leavevmode
+On choisit la \textbf{M\'{E}DIANE} (et pas la moyenne) pour agr\'{e}ger les 12 march\'{e}s.
+La m\'{e}diane est robuste aux valeurs extr\^{e}mes.
+\end{block}
+
+## Comment détecter les ruptures structurelles ? 
+
+\begin{block}{Transformation}
+\leavevmode
+\begin{itemize}
+  \item L'objet \texttt{ts()} est le format standard R pour les s\'{e}ries temporelles, n\'{e}cessaire pour la compatibilit\'{e} avec les fonctions de d\'{e}tection de ruptures
+  \item Utilisation de deux tests compl\'{e}mentaires aux hypoth\`{e}ses nulles oppos\'{e}es : ADF et KPSS. $H_0$ de ADF : la s\'{e}rie est non stationnaire. L'enjeu est de d\'{e}terminer le nombre de diff\'{e}renciations n\'{e}cessaires pour le mod\`{e}le ARIMA
+\end{itemize}
+\end{block}
+
+## Le test de Bai-Perron appliqué
+
+\begin{block}{Les \'{e}tapes}
+\leavevmode
+\begin{itemize}
+  \item On estime le mod\`{e}le $y_t = \mu_j + \varepsilon_t$ pour chaque sous-p\'{e}riode $j$ ($\mu_j$ est le niveau moyen de la s\'{e}rie dans la p\'{e}riode $j$)
+  \item L'algorithme cherche le d\'{e}coupage en $j$ sous-p\'{e}riodes qui minimise la somme des carr\'{e}s des r\'{e}sidus (RSS), de fa\c{c}on globalement optimale
+  \item Le crit\`{e}re BIC s\'{e}lectionne le nombre de ruptures offrant le meilleur compromis entre ajustement et parcimonie : un mod\`{e}le avec trop de ruptures surapprendrait les donn\'{e}es
+\end{itemize}
+\end{block}
+
+## Décomposition STL par sous-période
+
+STL (\textit{Seasonal and Trend decomposition using Loess}) d\'{e}compose une s\'{e}rie en trois composantes :
+$$\text{S\'{e}rie} = \text{Tendance} + \text{Saisonnalit\'{e}} + \text{R\'{e}sidus}$$
+
+\begin{block}{Justification}
+\leavevmode
+Pourquoi une STL \textbf{par sous-p\'{e}riode} plut\^{o}t qu'une seule sur toute la s\'{e}rie ?
+
+La saisonnalit\'{e} du mil n'est \textbf{pas stable} dans le temps. Avant 2012, elle refl\`{e}te le cycle normal soudure/r\'{e}colte. Apr\`{e}s 2012, les conflits perturbent les march\'{e}s et amplifient le pic de prix. Une STL unique sur 20 ans calculerait une saisonnalit\'{e} \og moyenne \fg{} non repr\'{e}sentative d'aucune sous-p\'{e}riode.
+\end{block}
+
+
+# Ruptures structurelles
+
+## Stationnarité
+
+```{r tab-stat-b, results='asis'}
+cat("\\small\\begin{center}\n")
+cat("\\begin{tabular}{llrrl}\\toprule\n")
+cat("Test & & Stat. & p-val. & Conclusion\\\\\\midrule\n")
+for (i in 1:nrow(res_tests)) {
+  cat(res_tests$Test[i], " & & ", res_tests$Statistique[i], " & ",
+      res_tests$p_valeur[i], " & ", res_tests$Conclusion[i], "\\\\\n")
+}
+cat("\\bottomrule\\end{tabular}\\end{center}\n")
+```
+
+\begin{exampleblock}{Conclusion}
+\leavevmode
+\begin{itemize}
+    \item S\'{e}rie $I(1)$ : non stationnaire en niveau, stationnaire en diff\'{e}rence premi\`{e}re : Alerte. 
+    \item La contradiction entre ADF et KPSS en niveau explique le recours à Bai Perron. Bai Perron répond ainsi à la question : "La série n'est pas instable de façon aléatoire — elle change de niveau à des moments précis. Trouvons ces moments."
+  \end{itemize}
+\end{exampleblock}
+
+## Série nationale et ruptures
+
+```{r fig-serie-b, fig.height=3.8, fig.width=8.5}
+df_nat_plot <- df_national %>% filter(!is.na(prix_median))
+ggplot(df_nat_plot, aes(x = date, y = prix_median)) +
+  annotate("rect", xmin = as.Date("2011-01-15"), xmax = as.Date("2012-06-15"),
+           ymin = -Inf, ymax = Inf, fill = "grey80", alpha = 0.55) +
+  annotate("rect", xmin = as.Date("2020-03-15"), xmax = as.Date("2021-09-15"),
+           ymin = -Inf, ymax = Inf, fill = "grey80", alpha = 0.55) +
+  geom_ribbon(aes(ymin = prix_q25, ymax = prix_q75), fill = COL_SERIE, alpha = 0.15) +
+  geom_line(colour = COL_SERIE, linewidth = 0.7) +
+  geom_vline(xintercept = as.numeric(bp_dates),
+             colour = COL_RUPTURE, linetype = "dashed", linewidth = 0.8) +
+  annotate("label", x = bp_dates,
+    y = rep(max(df_nat_plot$prix_median, na.rm = TRUE) * 0.92, length(bp_dates)),
+    label  = format(bp_dates, "%b\n%Y"), fill = "white", colour = COL_RUPTURE,
+    size = 2.2, label.size = 0.3) +
+  scale_x_date(date_breaks = "3 years", date_labels = "%Y",
+               expand = expansion(mult = 0.01)) +
+  scale_y_continuous(labels = comma_format(big.mark = " ")) +
+  labs(x = NULL, y = "Prix m\u00e9dian (FCFA/kg)",
+       caption = "Source : WFP/PAM-SIMA Niger | Karel SODJINOUTI") +
+  TB
+```
+
+## Dates des ruptures
+
+\small
+\begin{center}
+\begin{tabular}{clll}
+\toprule
+Rupt. & Date & IC inf. & IC sup. \\
+\midrule
+```{r rupt-b, results='asis'}
+for (i in 1:nrow(df_ruptures)) {
+  cat(df_ruptures$Rupture[i], " & ", df_ruptures$Date[i], " & ",
+      df_ruptures$IC_inf[i], " & ", df_ruptures$IC_sup[i], "\\\\\n")
+}
+```
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{block}{Observation}
+Les ruptures concordent avec les événements documentés. Plusieurs fait marquants expliquent les ruptures décellées par Bai-Perron. 
+\end{block}
+## Faits caractérisant les ruptures 
+\begin{block}{Rupture en 2011}
+\leavevmode
+Les ruptures concordent avec les \'{e}v\'{e}nements document\'{e}s. 
+\begin{itemize}
+\item En 2011, il y a des choc interne 
+  \begin{itemize}
+      \item Crise alimentaire et sécheresse
+      \item Transition politique après le coup d'état de février 2010
+      \item Le PAM et l'UNICEF déclarent une urgence nutritionnelle au Niger en 2011
+  \end{itemize}
+  \item Mais aussi des chocs externes
+  \begin{itemize}
+    \item Crise libyenne (2011) : Retour massif de migrants nigériens expulsés de Libye (150 000 à 200 000 personnes), pression sur les marchés locaux
+    \item Crise alimentaire régionale ouest-africaine
+  \end{itemize}
+\end{itemize}
+\end{block}
+
+\begin{block}{Rupture en 2021}
+\leavevmode
+\begin{itemize}
+  \item Chocs Internes
+    \begin{itemize}
+      \item Insécurité et conflits avec l'expansion majeure des attaques djihadistes dans la zone des trois frontière
+      \item Mauvaise campagne agricole 2020 : 2,5 millions de personnes en insécurité alimentaire début 2021 selon le Cadre Harmonisé
+  \end{itemize}
+  \item Chocs externes
+  \begin{itemize}
+  \item COVID-19 : Perturbation des corridors commerciaux et Réduction des échanges avec le Nigeria
+  \item Crise sécuritaire régionale qui perturbe des flux commerciaux sur l'axe Mali-Niger
+  \item Hausse des prix internationaux post-COVID
+  \end{itemize}
+\end{itemize}
+
+\end{block}
+
+# Saisonnalité
+
+## Un profil qui évolue après chaque crise
+
+```{r fig-saison-b, fig.height=3.8, fig.width=8.5}
+df_saison <- df_impute %>%
+  filter(!is.na(prix_impute), annee <= 2025) %>%
+  mutate(
+    sous_periode = case_when(
+      annee < 2012 ~ "P1 : 2005-2011",
+      annee < 2021 ~ "P2 : 2012-2020",
+      TRUE         ~ "P3 : 2021-2025"
+    ),
+    mois_label = factor(month.abb[mois], levels = month.abb)
+  )
+ggplot(df_saison, aes(x = mois_label, y = prix_impute, fill = sous_periode)) +
+  geom_boxplot(outlier.size = 0.35, linewidth = 0.3, alpha = 0.85) +
+  facet_wrap(~sous_periode, ncol = 3, scales = "free_y") +
+  scale_fill_brewer(palette = "Set2", guide = "none") +
+  scale_y_continuous(labels = comma_format(big.mark = " ")) +
+  labs(x = "Mois", y = "Prix (FCFA/kg)", caption = "WFP/PAM | Karel SODJINOUTI") +
+  TB + theme(strip.text  = element_text(face = "bold", size = 8),
+             axis.text.x = element_text(angle = 50, hjust = 1, size = 6))
+```
+
+## Amplitude saisonnière : hausse progressive
+
+\begin{columns}
+\begin{column}{0.48\textwidth}
+\small
+\begin{tabular}{lr}
+\toprule
+Sous-p\'{e}riode & Amplitude \\
+\midrule
+```{r amp-b, results='asis'}
+for (i in seq_along(amp_saison))
+  cat(names(amp_saison)[i], " & ", amp_saison[i], " FCFA/kg\\\\\n")
+```
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{itemize}\setlength\itemsep{4pt}
+  \item Amplitude $\nearrow$ = volatilit\'e croissante
+  \item Pic soudure (juin--ao\^{u}t) plus prononc\'e
+  \item Fragmentation spatiale des prix
+  \item Transmission inter-march\'{e}s affaiblie
+\end{itemize}
+\end{column}
+\end{columns}
+
+## Décomposition STL — Période 2 (2012--2020)
+
+```{r fig-stl-b, fig.height=3.8, fig.width=8.5}
+if (!is.null(stl_list[[2]])) {
+  stl_df          <- as.data.frame(stl_list[[2]]$stl$time.series)
+  stl_df$date     <- as.Date(time(stl_list[[2]]$ts))
+  stl_df$observed <- as.numeric(stl_list[[2]]$ts)
+  stl_long <- pivot_longer(
+      stl_df, cols = c("observed", "trend", "seasonal", "remainder"),
+      names_to = "composante", values_to = "valeur"
+    ) %>%
+    mutate(composante = factor(composante,
+      levels = c("observed", "trend", "seasonal", "remainder"),
+      labels = c("Observ\u00e9e", "Tendance", "Saisonnalit\u00e9", "R\u00e9sidus")))
+  ggplot(stl_long, aes(x = date, y = valeur)) +
+    geom_line(colour = COL_STL, linewidth = 0.55) +
+    facet_wrap(~composante, ncol = 4, scales = "free_y") +
+    scale_x_date(date_breaks = "3 years", date_labels = "%Y") +
+    scale_y_continuous(labels = comma_format(big.mark = " ")) +
+    labs(x = NULL, y = "FCFA/kg",
+         caption = "STL (s.window=periodic) | Karel SODJINOUTI") +
+    TB + theme(strip.text  = element_text(face = "bold", size = 8),
+               axis.text.x = element_text(angle = 45, hjust = 1, size = 6))
+}
+```
+
+
+## Prévision ARIMA et détail du modèle
+
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\textbf{Mod\`{e}le :} \texttt{`r as.character(mod_arima)`}
+
+\vspace{6pt}
+\small
+\begin{tabular}{lrr}
+\toprule
+Param. & Coef. & SE \\
+\midrule
+```{r arima-coef-b, results='asis'}
+for (i in 1:nrow(df_arima_coef))
+  cat(df_arima_coef$Parametre[i], " & ", df_arima_coef$Coefficient[i],
+      " & ", df_arima_coef$Std_Error[i], "\\\\\n")
+```
+\bottomrule
+\end{tabular}
+
+\vspace{6pt}
+AIC = \texttt{`r round(mod_arima$aic, 1)`} |
+BIC = \texttt{`r round(mod_arima$bic, 1)`}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{exampleblock}{Justification}
+\leavevmode
+\small S\'{e}rie post-2021 ($\sim$57 obs.). ARIMA adapt\'{e} \`{a} cette longueur. Avec plus de donn\'{e}es, un VAR structurel ou un mod\`{e}le \`{a} volatilit\'{e} conditionnelle (GARCH) serait pr\'{e}f\'{e}rable.
+\end{exampleblock}
+\end{column}
+\end{columns}
+
+## Prévision 2026
+
+```{r fig-prev-b, fig.height=3.6, fig.width=8.5}
+prev_df       <- as.data.frame(prev_arima)
+prev_df$date  <- seq(as.Date("2026-01-15"), by = "month", length.out = 12)
+names(prev_df) <- c("mean", "lo80", "hi80", "lo95", "hi95", "date")
+hist_post <- df_national %>% filter(date >= as.Date("2021-04-15"))
+ggplot() +
+  geom_ribbon(data = prev_df, aes(x = date, ymin = lo95, ymax = hi95),
+              fill = COL_PREV, alpha = 0.20) +
+  geom_ribbon(data = prev_df, aes(x = date, ymin = lo80, ymax = hi80),
+              fill = COL_PREV, alpha = 0.38) +
+  geom_line(data = hist_post, aes(x = date, y = prix_median),
+            colour = COL_SERIE, linewidth = 0.7) +
+  geom_line(data = prev_df, aes(x = date, y = mean),
+            colour = COL_PREV, linewidth = 0.85, linetype = "dashed") +
+  geom_vline(xintercept = as.numeric(as.Date("2025-12-15")),
+             linetype = "dotted", colour = "grey50") +
+  scale_x_date(date_breaks = "1 year", date_labels = "%Y",
+               expand = expansion(mult = 0.01)) +
+  scale_y_continuous(labels = comma_format(big.mark = " ")) +
+  labs(x = NULL, y = "Prix pr\u00e9vu (FCFA/kg)",
+       caption = "IC 80% et 95% | auto.arima() | Karel SODJINOUTI") +
+  TB
+```
+
+
+# Limites de l'étude
+
+## Limites de l'étude
+
+
+\begin{alertblock}{Choix méthodologiques}
+\leavevmode
+\begin{itemize}
+  \item 
+  \item \textbf{Repr\'{e}sentativit\'{e}} : zones de conflit actif = donn\'{e}es avec beaucoup de valeurs manquantes
+  \item Le fait de prendre un max gap de 6 mois. Un conflit peut être résolu après 5 mois d'hostilités
+  \item L'utilisation de l'interpolation linéaire pour les données manquantes. 
+  \item \textbf{Pr\'{e}vision} : conditionnelle au r\'{e}gime actuel
+\end{itemize}
+\end{alertblock}
+
+\medskip
+
+# Conclusion
+## Conclusion
+\begin{columns}
+\begin{column}{0.55\textwidth}
+\textbf{\'{E}tabli :}
+\begin{itemize}\setlength\itemsep{3pt}
+  \item 2 ruptures (nov.\ 2011, mars 2021)
+  \item Concordance avec \'{e}v\'{e}nements document\'{e}s
+  \item Saisonnalit\'{e} amplifi\'{e}e post-rupture
+  \item ARIMA op\'{e}rationnel pour surveillance
+\end{itemize}
+\end{column}
+\begin{column}{0.41\textwidth}
+\textbf{Perspectives :}
+\begin{itemize}\setlength\itemsep{3pt}
+  \item ACLED g\'{e}olocalis\'{e}
+  \item Satellite NDVI/CHIRPS
+  \item Panel VAR spatial
+  \item Prix Nigeria int\'{e}gr\'{e}s
+\end{itemize}
+\end{column}
+\end{columns}
+
+\vspace{10pt}
+\begin{center}
+{\large \textbf{Merci pour votre attention}}\\[4pt]
+{\small Karel SODJINOUTI --- ENSAE Pierre Ndiaye}\\[2pt]
+{\footnotesize Donn\'{e}es : WFP/PAM-SIMA Niger $\cdot$ R : strucchange, forecast, zoo, ggplot2}
+\end{center}
